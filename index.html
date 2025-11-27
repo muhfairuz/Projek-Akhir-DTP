@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Ghibli Films</title>
+    <style>
+        /* Reset dan Font */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8f0; /* Hijau muda */
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: #2e8b57; /* Hijau gelap */
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 2.5rem;
+        }
+
+        /* Hero Section (untuk Home) */
+        .hero {
+            text-align: center;
+            padding: 20px 20px;
+            background-color: #e0f0e0;
+            display: block; /* Default tampil di Home */
+        }
+        .hero h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        /* Input Pencarian */
+        .search-container {
+            margin-top: 20px;
+        }
+        #search-input {
+            padding: 10px;
+            width: 300px;
+            max-width: 90%;
+            border: 2px solid #2e8b57;
+            border-radius: 5px;
+            font-size: 1rem;
+            outline: none;
+        }
+        #search-input:focus {
+            border-color: #228b22;
+            box-shadow: 0 0 5px rgba(46, 139, 87, 0.5);
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* Grid Film (untuk Home) */
+        .films-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Kartu Film */
+        .film-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .film-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .film-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .film-card .content {
+            padding: 15px;
+        }
+        .film-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #2e8b57;
+        }
+        .film-card p {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        /* Detail Film (untuk Halaman 2) */
+        .film-detail {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: none; /* Default hidden */
+        }
+        .film-detail img {
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+        .film-detail h2 {
+            color: #2e8b57;
+            margin-bottom: 10px;
+        }
+        .film-detail p {
+            margin-bottom: 10px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #2e8b57;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #2e8b57;
+            margin-top: 50px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2e8b57;
+            color: white;
+            margin-top: 40px;
+        }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .films-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .films-grid {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+            .film-card img {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Studio Ghibli Films</h1>
+    </header>
+
+    <!-- Halaman 1: Home -->
+    <section class="hero" id="home-section">
+        <h2>Eksplorasi Dunia Magis Studio Ghibli</h2>
+        <p>Temukan film-film klasik dari Hayao Miyazaki dan timnya.</p>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Cari film berdasarkan judul...">
+        </div>
+    </section>
+    <div class="container">
+        <div id="loading" class="loading">Memuat film...</div>
+        <div id="films-grid" class="films-grid"></div>
+    </div>
+
+    <!-- Halaman 2: Detail -->
+    <div class="container">
+        <div id="film-detail" class="film-detail"></div>
+        <button class="back-btn" id="back-btn" style="display: none;">Kembali ke Home</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Studio Ghibli Fan Site</p>
+    </footer>
+
+    <script>
+        let allFilms = []; // Simpan data film untuk navigasi dan pencarian
+
+        // Fungsi untuk fetch API
+        async function fetchFilms() {
+            try {
+                const response = await fetch('https://ghibliapi.vercel.app/films');
+                allFilms = await response.json();
+                displayFilms(allFilms);
+            } catch (error) {
+                console.error('Error fetching films:', error);
+                document.getElementById('loading').textContent = 'Gagal memuat data. Coba lagi nanti.';
+            }
+        }
+
+        // Fungsi untuk tampilkan list film (Halaman 1) dengan filter pencarian
+        function displayFilms(films) {
+            const grid = document.getElementById('films-grid');
+            const loading = document.getElementById('loading');
+            loading.style.display = 'none';
+            grid.innerHTML = ''; // Kosongkan grid
+
+            if (films.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #666;">Tidak ada film ditemukan.</p>';
+                return;
+            }
+
+            films.forEach(film => {
+                const card = document.createElement('div');
+                card.className = 'film-card';
+                card.onclick = () => showDetail(film.id); // Navigasi ke Halaman 2
+                card.innerHTML = `
+                    <img src="${film.image}" alt="${film.title} Poster">
+                    <div class="content">
+                        <h2>${film.title}</h2>
+                        <p><strong>Director:</strong> ${film.director}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Fungsi untuk filter pencarian
+        function searchFilms() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filteredFilms = allFilms.filter(film => film.title.toLowerCase().includes(query));
+            displayFilms(filteredFilms);
+        }
+
+        // Fungsi untuk tampilkan detail film (Halaman 2)
+        function showDetail(filmId) {
+            const film = allFilms.find(f => f.id === filmId);
+            if (!film) return;
+
+            // Hide Halaman 1, show Halaman 2
+            document.getElementById('home-section').style.display = 'none';
+            document.getElementById('films-grid').style.display = 'none';
+            document.getElementById('film-detail').style.display = 'block';
+            document.getElementById('back-btn').style.display = 'inline-block';
+
+            // Render detail
+            document.getElementById('film-detail').innerHTML = `
+                <img src="${film.image}" alt="${film.title} Poster">
+                <h2>${film.title}</h2>
+                <p><strong>Director:</strong> ${film.director}</p>
+                <p><strong>Release Year:</strong> ${film.release_date}</p>
+                <p><strong>Description:</strong> ${film.description}</p>
+            `;
+        }
+
+        // Fungsi kembali ke Home (Halaman 1)
+        document.getElementById('back-btn').addEventListener('click', () => {
+            document.getElementById('home-section').style.display = 'block';
+            document.getElementById('films-grid').style.display = 'grid';
+            document.getElementById('film-detail').style.display = 'none';
+            document.getElementById('back-btn').style.display = 'none';
+            // Reset pencarian saat kembali
+            document.getElementById('search-input').value = '';
+            displayFilms(allFilms);
+        });
+
+        // Event listener untuk pencarian (hanya di Home)
+        document.getElementById('search-input').addEventListener('input', searchFilms);
+
+        // Load data saat halaman dimuat
+        window.onload = fetchFilms;
+    </script>
+</body>
+</html>
